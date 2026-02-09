@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Mini Minecraft</title>
+<style>
+body { margin: 0; overflow: hidden; }
+canvas { display: block; }
+</style>
+</head>
+<body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+let scene = new THREE.Scene();
+let camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+let renderer = new THREE.WebGLRenderer();
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// İşıq
+let light = new THREE.DirectionalLight(0xffffff, 1);
+light.position.set(10, 20, 10);
+scene.add(light);
+
+// Yer (ground)
+let blocks = [];
+let blockGeometry = new THREE.BoxGeometry(1,1,1);
+let blockMaterial = new THREE.MeshLambertMaterial({color: 0x55aa55});
+
+for(let x=-10; x<10; x++){
+  for(let z=-10; z<10; z++){
+    let block = new THREE.Mesh(blockGeometry, blockMaterial);
+    block.position.set(x, 0, z);
+    scene.add(block);
+    blocks.push(block);
+  }
+}
+
+camera.position.set(0, 5, 10);
+
+// Hərəkət
+let keys = {};
+document.addEventListener('keydown', e => keys[e.key] = true);
+document.addEventListener('keyup', e => keys[e.key] = false);
+
+// Siçanla blok qoymaq/silmək
+let raycaster = new THREE.Raycaster();
+let mouse = new THREE.Vector2();
+
+window.addEventListener('click', (event) => {
+  mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  let intersects = raycaster.intersectObjects(blocks);
+
+  if(intersects.length > 0){
+    let hit = intersects[0].object;
+    if(event.shiftKey){
+      // Sil
+      scene.remove(hit);
+      blocks = blocks.filter(b => b !== hit);
+    } else {
+      // Üstünə yeni blok qoy
+      let newBlock = new THREE.Mesh(blockGeometry, blockMaterial);
+      newBlock.position.copy(hit.position).add(intersects[0].face.normal);
+      scene.add(newBlock);
+      blocks.push(newBlock);
+    }
+  }
+});
+
+// Render
+function animate(){
+  requestAnimationFrame(animate);
+
+  if(keys['w']) camera.position.z -= 0.1;
+  if(keys['s']) camera.position.z += 0.1;
+  if(keys['a']) camera.position.x -= 0.1;
+  if(keys['d']) camera.position.x += 0.1;
+
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html><!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Mini Minecraft</title>
+<style>
+body { margin: 0; overflow: hidden; }
+canvas { display: block; }
+</style>
+</head>
+<body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+let scene = new THREE.Scene();
+let camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+let renderer = new THREE.WebGLRenderer();
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// İşıq
+let light = new THREE.DirectionalLight(0xffffff, 1);
+light.position.set(10, 20, 10);
+scene.add(light);
+
+// Yer (ground)
+let blocks = [];
+let blockGeometry = new THREE.BoxGeometry(1,1,1);
+let blockMaterial = new THREE.MeshLambertMaterial({color: 0x55aa55});
+
+for(let x=-10; x<10; x++){
+  for(let z=-10; z<10; z++){
+    let block = new THREE.Mesh(blockGeometry, blockMaterial);
+    block.position.set(x, 0, z);
+    scene.add(block);
+    blocks.push(block);
+  }
+}
+
+camera.position.set(0, 5, 10);
+
+// Hərəkət
+let keys = {};
+document.addEventListener('keydown', e => keys[e.key] = true);
+document.addEventListener('keyup', e => keys[e.key] = false);
+
+// Siçanla blok qoymaq/silmək
+let raycaster = new THREE.Raycaster();
+let mouse = new THREE.Vector2();
+
+window.addEventListener('click', (event) => {
+  mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  let intersects = raycaster.intersectObjects(blocks);
+
+  if(intersects.length > 0){
+    let hit = intersects[0].object;
+    if(event.shiftKey){
+      // Sil
+      scene.remove(hit);
+      blocks = blocks.filter(b => b !== hit);
+    } else {
+      // Üstünə yeni blok qoy
+      let newBlock = new THREE.Mesh(blockGeometry, blockMaterial);
+      newBlock.position.copy(hit.position).add(intersects[0].face.normal);
+      scene.add(newBlock);
+      blocks.push(newBlock);
+    }
+  }
+});
+
+// Render
+function animate(){
+  requestAnimationFrame(animate);
+
+  if(keys['w']) camera.position.z -= 0.1;
+  if(keys['s']) camera.position.z += 0.1;
+  if(keys['a']) camera.position.x -= 0.1;
+  if(keys['d']) camera.position.x += 0.1;
+
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
